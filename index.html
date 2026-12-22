@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HTML5 Canvas Game</title>
+  <title>Beat Flow — Music Game</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <main class="game-wrapper">
     <header class="hud">
@@ -23,14 +25,24 @@
       <canvas id="game-canvas" width="800" height="500"></canvas>
 
       <div id="overlay" class="overlay">
-        <h1 id="overlay-title">HTML5 Canvas Game</h1>
-        <p id="overlay-subtitle">Press Enter, Space, or click Start to play</p>
-        <button id="start-btn" type="button">Start Game</button>
+        <span class="badge" aria-hidden="true">♪ Rhythm &amp; Timing</span>
+        <h1 id="overlay-title">Beat Flow</h1>
+        <p id="overlay-subtitle" class="subtitle">
+          Hit the notes in time with the beat to build your score.
+        </p>
+
+        <ul id="instructions" class="instructions">
+          <li><strong>Start</strong> Press <kbd>Enter</kbd>, <kbd>Space</kbd>, or click Play</li>
+          <li><strong>Pause</strong> Press <kbd>P</kbd> anytime to pause or resume</li>
+          <li><strong>Reset</strong> Press <kbd>R</kbd> to return to the title screen</li>
+        </ul>
+
+        <button id="start-btn" type="button">Play</button>
       </div>
     </div>
 
     <footer class="controls-hint">
-      <span><strong>Enter / Space</strong> Start</span>
+      <span><strong>Enter / Space</strong> Play</span>
       <span><strong>P</strong> Pause</span>
       <span><strong>R</strong> Reset</span>
     </footer>
@@ -38,4 +50,5 @@
 
   <script src="game.js"></script>
 </body>
+
 </html>

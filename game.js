@@ -10,6 +10,7 @@
   const overlayEl = document.getElementById("overlay");
   const overlayTitleEl = document.getElementById("overlay-title");
   const overlaySubtitleEl = document.getElementById("overlay-subtitle");
+  const instructionsEl = document.getElementById("instructions");
   const startBtn = document.getElementById("start-btn");
 
   const GameStatus = Object.freeze({
@@ -18,6 +19,19 @@
     PAUSED: "paused",
     GAME_OVER: "gameover",
   });
+
+  const NOTE_SYMBOLS = ["♪", "♫", "♩", "♬"];
+  const bgNotes = Array.from({ length: 14 }, (_, i) => ({
+    x: (i / 14) * GAME_WIDTH + (i % 3) * 18,
+    y: Math.random() * GAME_HEIGHT,
+    size: 18 + (i % 4) * 7,
+    speed: 14 + (i % 5) * 6,
+    swayOffset: Math.random() * Math.PI * 2,
+    alpha: 0.12 + (i % 3) * 0.06,
+    symbol: NOTE_SYMBOLS[i % NOTE_SYMBOLS.length],
+  }));
+
+  let bgTime = 0;
 
   function createInitialState() {
     return {
@@ -55,16 +69,20 @@
     }
 
     if (state.status === GameStatus.MENU) {
-      overlayTitleEl.textContent = "HTML5 Canvas Game";
-      overlaySubtitleEl.textContent = "Press Enter, Space, or click Start to play";
-      startBtn.textContent = "Start Game";
+      overlayTitleEl.textContent = "Beat Flow";
+      overlaySubtitleEl.textContent =
+        "Hit the notes in time with the beat to build your score.";
+      instructionsEl.classList.remove("hidden");
+      startBtn.textContent = "Play";
     } else if (state.status === GameStatus.PAUSED) {
       overlayTitleEl.textContent = "Paused";
-      overlaySubtitleEl.textContent = "Press P or click Resume to continue";
+      overlaySubtitleEl.textContent = "Press P or click Resume to continue.";
+      instructionsEl.classList.add("hidden");
       startBtn.textContent = "Resume";
     } else if (state.status === GameStatus.GAME_OVER) {
       overlayTitleEl.textContent = "Game Over";
       overlaySubtitleEl.textContent = `Final Score: ${state.score}`;
+      instructionsEl.classList.add("hidden");
       startBtn.textContent = "Play Again";
     }
   }
@@ -98,6 +116,16 @@
   }
 
   function update(dt) {
+    bgTime += dt;
+
+    for (const note of bgNotes) {
+      note.y -= note.speed * dt;
+      if (note.y < -40) {
+        note.y = GAME_HEIGHT + 30;
+        note.x = Math.random() * GAME_WIDTH;
+      }
+    }
+
     if (state.status !== GameStatus.PLAYING) {
       return;
     }
@@ -107,26 +135,52 @@
   }
 
   function drawBackground() {
+    // Deep purple-to-indigo gradient backdrop
     const gradient = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
-    gradient.addColorStop(0, "#0f172a");
-    gradient.addColorStop(1, "#1e293b");
+    gradient.addColorStop(0, "#1a1033");
+    gradient.addColorStop(0.6, "#25144a");
+    gradient.addColorStop(1, "#120a24");
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-    // Subtle background grid
-    const gridSize = 40;
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
-    ctx.lineWidth = 1;
+    // Subtle musical staff lines across the center
+    const staffTop = GAME_HEIGHT / 2 - 48;
+    ctx.strokeStyle = "rgba(216, 180, 254, 0.12)";
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    for (let x = gridSize; x < GAME_WIDTH; x += gridSize) {
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, GAME_HEIGHT);
-    }
-    for (let y = gridSize; y < GAME_HEIGHT; y += gridSize) {
+    for (let i = 0; i < 5; i += 1) {
+      const y = staffTop + i * 24;
       ctx.moveTo(0, y);
       ctx.lineTo(GAME_WIDTH, y);
     }
     ctx.stroke();
+
+    // Gently pulsing equalizer bars along the bottom
+    const barCount = 32;
+    const barWidth = GAME_WIDTH / barCount;
+    for (let i = 0; i < barCount; i += 1) {
+      const wave = Math.sin(bgTime * 2.6 + i * 0.45) * 0.5 + 0.5;
+      const wave2 = Math.cos(bgTime * 1.4 - i * 0.25) * 0.5 + 0.5;
+      const barHeight = 14 + (wave * 0.65 + wave2 * 0.35) * 68;
+      const barX = i * barWidth + 4;
+      const barY = GAME_HEIGHT - barHeight;
+
+      const barGrad = ctx.createLinearGradient(0, barY, 0, GAME_HEIGHT);
+      barGrad.addColorStop(0, "rgba(236, 72, 153, 0.28)");
+      barGrad.addColorStop(1, "rgba(168, 85, 247, 0.08)");
+      ctx.fillStyle = barGrad;
+      ctx.fillRect(barX, barY, barWidth - 8, barHeight);
+    }
+
+    // Floating musical notes
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (const note of bgNotes) {
+      const swayX = note.x + Math.sin(bgTime * 1.5 + note.swayOffset) * 14;
+      ctx.fillStyle = `rgba(240, 171, 252, ${note.alpha})`;
+      ctx.font = `${note.size}px system-ui, sans-serif`;
+      ctx.fillText(note.symbol, swayX, note.y);
+    }
   }
 
   function draw() {
