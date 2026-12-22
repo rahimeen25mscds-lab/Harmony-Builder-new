@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTML5 Canvas Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="game-wrapper">
+    <header class="hud">
+      <div class="hud-item">
+        <span class="label">Score</span>
+        <span id="score">0</span>
+      </div>
+      <div class="hud-item">
+        <span class="label">State</span>
+        <span id="state-label">Ready</span>
+      </div>
+    </header>
+
+    <div class="canvas-container">
+      <canvas id="game-canvas" width="800" height="500"></canvas>
+
+      <div id="overlay" class="overlay">
+        <h1 id="overlay-title">HTML5 Canvas Game</h1>
+        <p id="overlay-subtitle">Press Enter, Space, or click Start to play</p>
+        <button id="start-btn" type="button">Start Game</button>
+      </div>
+    </div>
+
+    <footer class="controls-hint">
+      <span><strong>Enter / Space</strong> Start</span>
+      <span><strong>P</strong> Pause</span>
+      <span><strong>R</strong> Reset</span>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
